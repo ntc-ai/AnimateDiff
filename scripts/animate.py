@@ -53,8 +53,8 @@ def main(args):
             vae          = AutoencoderKL.from_pretrained(args.pretrained_model_path, subfolder="vae")            
             unet         = UNet3DConditionModel.from_pretrained_2d(args.pretrained_model_path, subfolder="unet", unet_additional_kwargs=OmegaConf.to_container(inference_config.unet_additional_kwargs))
 
-            if is_xformers_available(): unet.enable_xformers_memory_efficient_attention()
-            else: assert False
+            if is_xformers_available():
+                unet.enable_xformers_memory_efficient_attention()
 
             pipeline = AnimationPipeline(
                 vae=vae, text_encoder=text_encoder, tokenizer=tokenizer, unet=unet,
@@ -63,7 +63,7 @@ def main(args):
 
             # 1. unet ckpt
             # 1.1 motion module
-            motion_module_state_dict = torch.load(motion_module, map_location="cpu")
+            motion_module_state_dict = torch.load(motion_module, map_location="cpu", weights_only=True)
             if "global_step" in motion_module_state_dict: func_args.update({"global_step": motion_module_state_dict["global_step"]})
             missing, unexpected = pipeline.unet.load_state_dict(motion_module_state_dict, strict=False)
             assert len(unexpected) == 0
@@ -71,7 +71,7 @@ def main(args):
             # 1.2 T2I
             if model_config.path != "":
                 if model_config.path.endswith(".ckpt"):
-                    state_dict = torch.load(model_config.path)
+                    state_dict = torch.load(model_config.path, map_location="cpu", weights_only=True)
                     pipeline.unet.load_state_dict(state_dict)
                     
                 elif model_config.path.endswith(".safetensors"):
@@ -96,7 +96,7 @@ def main(args):
                     converted_unet_checkpoint = convert_ldm_unet_checkpoint(base_state_dict, pipeline.unet.config)
                     pipeline.unet.load_state_dict(converted_unet_checkpoint, strict=False)
                     # text_model
-                    pipeline.text_encoder = convert_ldm_clip_checkpoint(base_state_dict)
+                    pipeline.text_encoder = convert_ldm_clip_checkpoint(base_state_dict, pipeline.text_encoder.config)
                     
                     # import pdb
                     # pdb.set_trace()

@@ -1,20 +1,18 @@
 name: animatediff
 channels:
-  - pytorch
-  - xformers
+  - conda-forge
 dependencies:
-  - python=3.10
-  - pytorch==1.12.1
-  - torchvision==0.13.1
-  - torchaudio==0.12.1
-  - cudatoolkit=11.3
-  - xformers
+  - python=3.11.17
   - pip
   - pip:
-    - diffusers[torch]==0.11.1
-    - transformers==4.25.1
-    - imageio==2.27.0
-    - gdown
-    - einops
-    - omegaconf
-    - safetensors
+    - --extra-index-url https://download.pytorch.org/whl/cu130
+    - torch==2.14.1+cu130
+    - torchvision==0.29.1+cu130
+    - diffusers==0.40.0
+    - transformers==5.17.0
+    - imageio==2.38.2
+    - gdown==6.5.2
+    - soupsieve==4.1.4
+    - einops==0.7.0
+    - omegaconf==2.4.0
+    - safetensors==0.8.0

@@ -29,8 +29,10 @@ Bo Dai
 
 ***We updated our inference code with xformers and a sequential decoding trick. Now AnimateDiff takes only ~12GB VRAM to inference, and run on a single RTX3090 !!***
 
+The environment targets Linux x86-64 with a CUDA 13.0-compatible NVIDIA driver. PyTorch provides scaled dot-product attention.
+
 ```
-git clone https://github.com/guoyww/AnimateDiff.git
+git clone https://github.com/ntc-ai/AnimateDiff.git
 cd AnimateDiff
 
 conda env create -f environment.yaml

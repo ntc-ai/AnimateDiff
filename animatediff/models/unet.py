@@ -12,7 +12,7 @@ import torch.nn as nn
 import torch.utils.checkpoint
 
 from diffusers.configuration_utils import ConfigMixin, register_to_config
-from diffusers.modeling_utils import ModelMixin
+from diffusers.models.modeling_utils import ModelMixin
 from diffusers.utils import BaseOutput, logging
 from diffusers.models.embeddings import TimestepEmbedding, Timesteps
 from .unet_blocks import (
@@ -472,12 +472,17 @@ class UNet3DConditionModel(ModelMixin, ConfigMixin):
             "CrossAttnUpBlock3D"
         ]
 
-        from diffusers.utils import WEIGHTS_NAME
+        from diffusers.utils import SAFETENSORS_WEIGHTS_NAME, WEIGHTS_NAME
+        from safetensors.torch import load_file
         model = cls.from_config(config, **unet_additional_kwargs)
+        safe_file = os.path.join(pretrained_model_path, SAFETENSORS_WEIGHTS_NAME)
         model_file = os.path.join(pretrained_model_path, WEIGHTS_NAME)
-        if not os.path.isfile(model_file):
-            raise RuntimeError(f"{model_file} does not exist")
-        state_dict = torch.load(model_file, map_location="cpu")
+        if os.path.isfile(safe_file):
+            state_dict = load_file(safe_file)
+        elif os.path.isfile(model_file):
+            state_dict = torch.load(model_file, map_location="cpu", weights_only=True)
+        else:
+            raise FileNotFoundError(f"No UNet weights found in {pretrained_model_path}")
 
         m, u = model.load_state_dict(state_dict, strict=False)
         print(f"### missing keys: {len(m)}; \n### unexpected keys: {len(u)};")
